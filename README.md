@@ -1,36 +1,33 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Smartroute
 
-## Getting Started
+Bus levy payments for Lusaka minibus drivers, built with Next.js and Supabase.
 
-First, run the development server:
+## What works now (phases 1 and 2)
+- `/register`: a driver registers their bus. Details are checked and saved to the database.
+- `/register/done/<bus>`: shows the bus's own QR code to print and stick on the bus.
+- `/pay/<qr-token>`: the page the QR opens. Shows the driver, the bus and whether this week's or month's levy is paid. The Pay button comes in phase 4.
+- `/council`: council dashboard with totals, every bus, paid/unpaid, and Verify / Reject buttons for new drivers.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Run it on your laptop
+1. Install Node.js 22 or newer from https://nodejs.org
+2. Make a free project at https://supabase.com
+3. In Supabase open **SQL Editor**, paste everything in `supabase/migrations/0001_init.sql`, and press **Run**.
+4. Copy `.env.example` to `.env.local` and fill in the values from Supabase **Project Settings > API**.
+5. In this folder run:
+   ```
+   npm install
+   npm run dev
+   ```
+6. Open http://localhost:3000
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Folder guide
+- `src/app/` pages. Each folder is a web address.
+- `src/app/*/actions.ts` server code that saves to the database.
+- `src/lib/` shared helpers: database client, phone network detection, levy periods.
+- `supabase/migrations/` the database tables.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Next phases
+3. Logins: drivers by phone + SMS code, council officers by email. Lock the council page.
+4. Payments: MTN MoMo and Airtel Money sandboxes first, real money last.
+5. Dashboard charts and an unpaid-bus list for enforcement.
+6. PDF receipts, then put it online (Vercel).
