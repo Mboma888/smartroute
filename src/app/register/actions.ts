@@ -1,34 +1,17 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { z } from "zod";
+import { registerSchema } from "@/lib/validation";
 import { db } from "@/lib/db";
 import { detectNetwork, normalizePhone } from "@/lib/networks";
 
 export type RegisterState = { error?: string; fields?: Record<string, string> };
 
-const schema = z.object({
-  fullName: z.string().trim().min(3, "Enter your full name."),
-  nrc: z
-    .string()
-    .trim()
-    .regex(/^\d{6}\/\d{2}\/\d$/, "NRC should look like 123456/10/1."),
-  phone: z.string().trim(),
-  plate: z
-    .string()
-    .trim()
-    .toUpperCase()
-    .regex(/^[A-Z]{2,3} ?\d{1,4}( ?[A-Z]{1,2})?$/, "Number plate should look like ABC 1234."),
-  route: z.string().trim().min(3, "Enter your route, for example Kanyama – Town."),
-  ownerName: z.string().trim().optional(),
-  plan: z.enum(["weekly", "monthly"]),
-});
-
 export async function registerBus(_prev: RegisterState, formData: FormData): Promise<RegisterState> {
   const raw = Object.fromEntries(
     ["fullName", "nrc", "phone", "plate", "route", "ownerName", "plan"].map((k) => [k, String(formData.get(k) ?? "")]),
   );
-  const parsed = schema.safeParse(raw);
+  const parsed = registerSchema.safeParse(raw);
   if (!parsed.success) return { error: parsed.error.issues[0].message, fields: raw };
 
   const v = parsed.data;

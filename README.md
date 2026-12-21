@@ -20,10 +20,19 @@ Bus levy payments for Lusaka minibus drivers, built with Next.js and Supabase.
    ```
 6. Open http://localhost:3000
 
+## Tests
+Run `npm test`. The tests in `tests/` check the rules that money depends on:
+- phone numbers are cleaned up and matched to MTN, Airtel or Zamtel
+- weekly levy periods run Monday to Sunday and monthly periods cover the calendar month (leap years too)
+- the registration form rejects bad NRCs, plates, names and routes, and only allows weekly or monthly plans
+
+GitHub Actions (`.github/workflows/ci.yml`) runs lint, the type check and the tests on every push and pull request.
+
 ## Folder guide
 - `src/app/` pages. Each folder is a web address.
 - `src/app/*/actions.ts` server code that saves to the database.
-- `src/lib/` shared helpers: database client, phone network detection, levy periods.
+- `src/lib/` shared helpers: database client, phone network detection, levy periods, form rules (`validation.ts`).
+- `tests/` automated tests.
 - `supabase/migrations/` the database tables.
 
 ## Next phases
