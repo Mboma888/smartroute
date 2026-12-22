@@ -2,11 +2,21 @@
 
 Bus levy payments for Lusaka minibus drivers, built with Next.js and Supabase.
 
-## What works now (phases 1 and 2)
-- `/register`: a driver registers their bus. Details are checked and saved to the database.
+Drivers register their bus and get a QR code to stick on it. Scanning the QR shows whether the levy is paid. The council sees every bus on one dashboard.
+
+**Status: working prototype, not in use by real drivers or by the council.** Registration, QR codes, levy status and the dashboard work against a real database. Payments and logins are not built yet.
+
+## What works now
+- `/register`: a driver registers their bus. Details are checked and saved to the database. The same plate cannot be registered twice.
 - `/register/done/<bus>`: shows the bus's own QR code to print and stick on the bus.
-- `/pay/<qr-token>`: the page the QR opens. Shows the driver, the bus and whether this week's or month's levy is paid. The Pay button comes in phase 4.
-- `/council`: council dashboard with totals, every bus, paid/unpaid, and Verify / Reject buttons for new drivers.
+- `/pay/<qr-token>`: the page the QR opens. Shows the driver, the bus, the amount due and whether the current week or month is paid.
+- `/council`: totals, every bus, paid/unpaid, and Verify / Reject buttons for new drivers.
+
+## What does not work yet
+- **No payments.** The "Pay now" button is switched off and no mobile money company is connected. The app never creates a payment, so every bus shows as unpaid unless you add a test row to the `payments` table yourself.
+- **No logins.** Anyone who can open `/council` can see drivers' names and phone numbers and verify or reject them. Run it on your own machine with made-up data only, and do not put it online with real people's details until logins are done.
+- **Verification is only a label.** A bus's QR page opens before the council has verified the driver, and it says "Waiting for council check".
+- **No receipts, SMS or live charts.** They are in the next phases below.
 
 ## Run it on your laptop
 1. Install Node.js 22 or newer from https://nodejs.org
@@ -25,6 +35,8 @@ Run `npm test`. The tests in `tests/` check the rules that money depends on:
 - phone numbers are cleaned up and matched to MTN, Airtel or Zamtel
 - weekly levy periods run Monday to Sunday and monthly periods cover the calendar month (leap years too)
 - the registration form rejects bad NRCs, plates, names and routes, and only allows weekly or monthly plans
+
+The tests do not cover the pages or the database.
 
 GitHub Actions (`.github/workflows/ci.yml`) runs lint, the type check and the tests on every push and pull request.
 
