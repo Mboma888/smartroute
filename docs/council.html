@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smartroute council dashboard demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--g:#0f5132;--g2:#198a00;--y:#f5b400;--ink:#1a1a1a;--mut:#5f6b64;--line:#e4e9e6;--soft:#f6f8f7;--ok:#0b6b2b;--okbg:#e8f5ec;--red:#b3261e;--redbg:#fdecea}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+header{border-bottom:1px solid var(--line)}
+.bar{max-width:1120px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--g)}
+main{max-width:1120px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:22px;margin:0}h2{font-size:15px;margin:0 0 12px;font-weight:600}
+.mut{color:var(--mut)}.sm{font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin-top:18px}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:14px}
+.kpi span{font-size:13px;color:var(--mut)}.kpi b{display:block;font-size:24px;margin-top:2px}
+.kpi em{font-style:normal;font-size:12px;color:var(--ok);font-weight:600}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px;margin-top:12px}
+.box{border:1px solid var(--line);border-radius:12px;padding:16px}
+.bars{display:flex;align-items:flex-end;gap:8px;height:180px}
+.bars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:12px;color:var(--mut)}
+.bars i{display:block;width:100%;background:var(--g2);border-radius:4px 4px 0 0;opacity:.85}.bars div:last-child i{background:var(--y);opacity:1}
+.split{display:flex;height:28px;border-radius:6px;overflow:hidden;font-size:13px;font-weight:600}
+.split span{display:flex;align-items:center;padding:0 10px;white-space:nowrap}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}th{font-size:12px;color:var(--mut);font-weight:600}
+.tag{font-size:12px;font-weight:600;border-radius:6px;padding:1px 8px}.tag.ok{background:var(--okbg);color:var(--ok)}.tag.bad{background:var(--redbg);color:var(--red)}
+.demo{background:#fff7e0;border-bottom:1px solid #f3e2a8;color:#5c4400;font-size:13px;text-align:center;padding:8px 16px}
+</style>
+</head>
+<body>
+<div class="demo"><b>Demo only.</b> Every driver, bus and amount here is made up. This is not a Lusaka City Council service.</div>
+<header><div class="bar">
+  <div class="brand"><svg width="26" height="26" viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#0f5132"/><path d="M8 28h13a5 5 0 0 0 0-10h-6a5 5 0 0 1 0-10h9" stroke="#fff" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M23 3.8l6.5 4.2-6.5 4.2z" fill="#f5b400"/></svg>Smartroute <span class="mut" style="font-weight:500">· Council</span></div>
+  <span class="mut sm">Lusaka City Council</span>
+</div></header>
+<main>
+  <h1>Bus levy dashboard</h1>
+  <p class="mut sm">Sample data. Not real figures.</p>
+  <div class="kpis" id="k"></div>
+  <div class="g2">
+    <div class="box"><h2>Cash collected per week (K thousands)</h2><div class="bars" id="bars"></div></div>
+    <div class="box">
+      <h2>How drivers pay</h2>
+      <div class="split"><span style="width:68%;background:var(--g);color:#fff">Weekly 68%</span><span style="width:32%;background:var(--y)">Monthly 32%</span></div>
+      <h2 style="margin-top:22px">Today</h2>
+      <div class="split"><span style="width:74%;background:var(--g2);color:#fff">Paid 9,240</span><span style="width:26%;background:var(--red);color:#fff">Unpaid 3,240</span></div>
+    </div>
+  </div>
+  <div class="box" style="margin-top:12px">
+    <h2>Drivers</h2>
+    <div class="scroll"><table><thead><tr><th>Driver</th><th>Plate</th><th>Route</th><th>Plan</th><th>Status</th></tr></thead><tbody id="tb"></tbody></table></div>
+  </div>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i);
+$('k').innerHTML=[['Registered drivers','12,480','+312 this week'],['Paid on time this week','74%','+6 pts'],['Collected this week','K1,246,000','+7%'],['Unpaid buses today','3,240','']].map(k=>`<div class="kpi"><span>${k[0]}</span><b>${k[1]}</b><em>${k[2]}</em></div>`).join('');
+const W=[610,720,840,905,990,1080,1160,1246],mx=Math.max(...W);
+$('bars').innerHTML=W.map((v,i)=>`<div><span>${v}</span><i style="height:${v/mx*82}%"></i><span>W${i+1}</span></div>`).join('');
+const D=[['Chanda Mwila','ABC 1234','Kanyama – Town','Weekly',1],['Mutale Banda','BAH 5521','Chawama – Town','Monthly',1],['Joseph Phiri','ALC 8890','Matero – Town','Weekly',0],['Mwansa Zulu','BCD 1203','Chilenje – Town','Weekly',1],['Bwalya Tembo','AKP 3342','Garden – Town','Monthly',0],['Thandiwe Lungu','BBR 7714','Kabwata – Town','Weekly',1]];
+$('tb').innerHTML=D.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td><span class="tag ${r[4]?'ok':'bad'}">${r[4]?'Paid':'Unpaid'}</span></td></tr>`).join('');
+}
+</script>
+</body>
+</html>

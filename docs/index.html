@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smartroute demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--g:#0f5132;--g2:#198a00;--y:#f5b400;--bg:#fff;--soft:#f6f8f7;--ink:#1a1a1a;--mut:#5f6b64;--line:#e4e9e6;--ok:#0b6b2b;--okbg:#e8f5ec;--pend:#7a5a00;--pendbg:#fff7e0;--red:#b3261e}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--g2);outline-offset:2px}
+header{border-bottom:1px solid var(--line);background:#fff;position:sticky;top:0;z-index:4}
+.bar{max-width:960px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px;color:var(--g)}
+nav{display:flex;gap:4px}
+nav a{color:var(--mut);text-decoration:none;font-weight:500;font-size:14px;padding:6px 10px;border-radius:8px}
+nav a.on{color:var(--g);background:var(--okbg)}
+main{max-width:960px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:22px;line-height:1.25;margin:0 0 4px;font-weight:700}
+h2{font-size:15px;margin:0;font-weight:600}
+p{margin:0}
+.mut{color:var(--mut)}.sm{font-size:13px}
+.box{border:1px solid var(--line);border-radius:12px;padding:16px;background:#fff}
+.col{max-width:420px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.reg{max-width:560px;margin:0 auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin-top:16px}
+label{display:block;font-size:13px;font-weight:500;color:var(--mut)}
+input{width:100%;height:40px;margin-top:4px;border:1px solid #cfd8d3;border-radius:8px;padding:0 12px;font-size:16px;background:#fff}
+input:focus{border-color:var(--g2);outline:none;box-shadow:0 0 0 3px rgba(25,138,0,.12)}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:42px;padding:0 16px;border-radius:8px;border:1px solid var(--g);background:var(--g);color:#fff;font-weight:600;font-size:15px;text-decoration:none}
+.btn.w{width:100%;height:46px}
+.btn.o{background:#fff;color:var(--g);border-color:#cfd8d3}
+.btn:disabled{opacity:.5;cursor:default}
+.lnk{background:none;border:0;color:var(--g);font-weight:500;font-size:14px;padding:4px 0}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.who{display:flex;align-items:center;gap:12px}
+.av{width:40px;height:40px;border-radius:50%;background:var(--okbg);color:var(--g);display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:var(--ok)}
+.status{border-radius:12px;padding:16px;border:1px solid}
+.status.p{background:var(--pendbg);border-color:#f3e2a8;color:var(--pend)}
+.status.ok{background:var(--okbg);border-color:#cfe8d7;color:var(--ok)}
+.amt{font-size:26px;font-weight:700;line-height:1.2;margin-top:2px}
+.seg{display:flex;background:var(--soft);border-radius:10px;padding:3px}
+.seg button{flex:1;height:36px;border:0;border-radius:8px;background:transparent;font-weight:500;color:var(--mut)}
+.seg button.on{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.row:last-child{border-bottom:0;padding-bottom:0}
+.tag{font-size:12px;font-weight:600;border-radius:6px;padding:1px 8px}
+.tag.ok{background:var(--okbg);color:var(--ok)}.tag.p{background:var(--pendbg);color:var(--pend)}
+.notice{border-left:3px solid var(--y);background:var(--soft);border-radius:0 8px 8px 0;padding:10px 12px;font-size:13px}
+.notice b{display:block;font-size:11px;letter-spacing:0;color:var(--pend);margin-bottom:2px}
+.net{display:flex;align-items:center;gap:10px;font-size:14px}
+.nb{width:28px;height:28px;border-radius:7px;flex:none;background:#c9d1cc;transition:background .2s}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:20px;z-index:9}
+.dlg{background:#fff;border-radius:14px;padding:20px;width:100%;max-width:340px}
+.chips{display:flex;gap:8px;margin-top:14px}.chips .btn{flex:1}
+.hg{display:block;margin:8px auto 4px;animation:fl 2s ease-in-out infinite}
+@keyframes fl{0%,40%{transform:rotate(0)}60%,100%{transform:rotate(180deg)}}
+@media(prefers-reduced-motion:reduce){.hg{animation:none}}
+.steps{display:flex;flex-direction:column;gap:8px;margin-top:6px;font-size:14px}
+.steps div{display:flex;gap:10px;align-items:center;color:var(--mut)}
+.steps i{width:16px;height:16px;border-radius:50%;border:2px solid var(--line);flex:none}
+.steps .d{color:var(--ink)}.steps .d i{background:var(--g2);border-color:var(--g2)}.steps .n i{border-color:var(--y)}
+.center{text-align:center}
+.qrw{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start;margin-top:16px}
+.sticker{border:1px solid var(--line);border-radius:12px;padding:16px;text-align:center;width:240px;flex:none}
+.sticker .qr{display:flex;justify-content:center;margin:10px 0}
+.foot{font-size:12px;color:var(--mut);text-align:center;margin-top:20px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:8px;padding:10px 14px;font-size:14px;z-index:10;max-width:90%}
+.demo{background:#fff7e0;border-bottom:1px solid #f3e2a8;color:#5c4400;font-size:13px;text-align:center;padding:8px 16px}
+</style>
+</head>
+<body>
+<div class="demo"><b>Demo only.</b> Payments are simulated and the data is made up. This is not a Lusaka City Council service. Please don't enter real details or a real PIN.</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logo" viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#0f5132"/><path d="M8 28h13a5 5 0 0 0 0-10h-6a5 5 0 0 1 0-10h9" stroke="#fff" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M23 3.8l6.5 4.2-6.5 4.2z" fill="#f5b400"/></symbol></svg>
+<header><div class="bar">
+  <div class="brand"><svg width="26" height="26"><use href="#logo"/></svg>Smartroute</div>
+  <nav id="nav"><a href="#register" data-v="register">Register</a><a href="#pay" data-v="pay">Pay levy</a></nav>
+</div></header>
+
+<main>
+<!-- REGISTER -->
+<section id="v-register" hidden>
+  <div class="reg" id="rForm">
+    <h1>Register your bus</h1>
+    <p class="mut">Lusaka City Council verifies your details before your QR code goes live.</p>
+    <div class="grid">
+      <label>Full name<input id="fName" autocomplete="off"></label>
+      <label>NRC number<input id="fNrc" placeholder="123456/10/1"></label>
+      <label>Mobile money number<input id="fPhone" inputmode="tel" placeholder="096 123 4567"></label>
+      <label>Number plate<input id="fPlate" placeholder="ABC 1234"></label>
+      <label>Route<input id="fRoute" placeholder="Kanyama – Town"></label>
+      <label>Bus owner (if not you)<input id="fOwner"></label>
+    </div>
+    <div class="acts"><button class="btn" id="bReg">Register and get QR code</button><button class="btn o" id="bFill">Fill sample details</button></div>
+    <p class="mut sm" style="margin-top:14px">This demo has no server. What you type stays in this browser and in the QR code it makes.</p>
+  </div>
+  <div class="reg" id="rDone" hidden>
+    <h1>Registration received</h1>
+    <p class="mut">Print this QR code and stick it on the bus. Scan it with a phone to open the payment page.</p>
+    <div class="qrw">
+      <div class="sticker">
+        <div class="brand" style="justify-content:center"><svg width="22" height="22"><use href="#logo"/></svg>Smartroute</div>
+        <div class="qr" id="qr"></div>
+        <b id="qrPlate"></b>
+        <p class="mut sm">Scan to pay your bus levy</p>
+      </div>
+      <div style="flex:1;min-width:220px">
+        <label>QR code opens<input id="lnk"></label>
+        <p class="mut sm" style="margin-top:6px" id="lnkNote"></p>
+        <div class="acts"><a class="btn" href="#pay">Open payment page</a><button class="btn o" id="bAgain">Register another bus</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PAY -->
+<section id="v-pay" hidden>
+  <div class="col" id="s1">
+    <div class="who"><div class="av" id="hIni"></div><div><b id="hName"></b><p class="mut sm" id="hMeta"></p></div></div>
+    <span class="badge"><svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="7" fill="#198a00"/><path d="M4 7l2 2 4-4" stroke="#fff" stroke-width="1.6" fill="none"/></svg>Verified driver</span>
+    <div class="status" id="hCard"><p class="sm" style="font-weight:600" id="hState"></p><p class="amt" id="hAmt"></p><p class="sm" id="hPer"></p></div>
+    <div class="seg"><button id="pW">Weekly</button><button id="pM">Monthly</button></div>
+    <button class="btn w" id="bPay">Pay now</button>
+    <div class="box">
+      <div class="row" style="padding-top:0"><h2>Recent payments</h2><button class="lnk" id="bDl">Download receipts</button></div>
+      <div id="hist"></div>
+    </div>
+    <div class="notice"><b>Council notice</b>Free digital skills training for drivers and marketeers. Ask at your station office.</div>
+  </div>
+
+  <div class="col" id="s2" hidden>
+    <h1>Confirm payment</h1>
+    <div class="box" style="display:flex;flex-direction:column;gap:12px">
+      <label>Pay with your saved number<input id="cPhone" inputmode="tel"></label>
+      <div class="net"><span class="nb" id="nBox"></span><span id="nName"></span></div>
+      <div class="row"><span id="cPlan"></span><b id="cAmt"></b></div>
+      <p class="mut sm">Amount set by Lusaka City Council.</p>
+    </div>
+    <button class="btn w" id="bConfirm"></button>
+    <button class="lnk" id="bBack">Back</button>
+  </div>
+
+  <div class="col center" id="s3" hidden style="padding-top:24px">
+    <svg class="hg" width="44" height="58" viewBox="0 0 70 90" aria-hidden="true"><rect x="6" y="2" width="58" height="8" rx="4" fill="#0f5132"/><rect x="6" y="80" width="58" height="8" rx="4" fill="#0f5132"/><path d="M12 10h46q0 22-19 35 19 13 19 35H12q0-22 19-35Q12 32 12 10z" fill="none" stroke="#0f5132" stroke-width="4"/><path d="M20 18h30q-3 14-15 22-12-8-15-22z" fill="#f5b400"/><path d="M35 50l12 24H23z" fill="#f5b400"/></svg>
+    <h1>Waiting for approval</h1>
+    <p class="mut">Enter your PIN on your phone to approve.</p>
+    <div class="box steps" id="steps" style="text-align:left"></div>
+  </div>
+
+  <div class="col" id="s4" hidden>
+    <div class="status ok center"><svg width="36" height="36" viewBox="0 0 36 36"><circle cx="18" cy="18" r="18" fill="#198a00"/><path d="M11 18l5 5 9-10" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg><p style="font-weight:700;font-size:17px;margin-top:6px">Payment received</p><p class="sm">Your levy is up to date.</p></div>
+    <div class="box" id="rcp"></div>
+    <button class="btn w o" id="bPdf">Download receipt (PDF)</button>
+    <button class="btn w" id="bDone">Done</button>
+  </div>
+
+  <div class="col center" id="s5" hidden style="padding-top:40px;align-items:center">
+    <svg width="48" height="48"><use href="#logo"/></svg>
+    <h1>Thank you</h1>
+    <p class="mut">You can close this page now.</p>
+    <button class="lnk" id="bRestart">Restart demo</button>
+  </div>
+  <p class="foot">Demo · payments are simulated</p>
+</section>
+</main>
+
+<div class="ov" id="pm" hidden>
+  <div class="dlg">
+    <div class="net"><span class="nb" id="pmBox"></span><b id="pmNet"></b></div>
+    <p style="margin:12px 0 2px">Pay <b id="pmAmt"></b> to Lusaka City Council?</p>
+    <p class="mut sm">Enter your PIN to confirm. Any 4 digits work in this demo. Don't use your real PIN.</p>
+    <input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Mobile money PIN" style="margin-top:10px">
+    <p class="sm" id="pinErr" style="color:var(--red);margin-top:4px" hidden>Enter any PIN to continue.</p>
+    <div class="chips"><button class="btn o" id="pmNo">Cancel</button><button class="btn" id="pmOk">Send</button></div>
+  </div>
+</div>
+<div id="toast" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const here=location.href.split('#')[0].split('?')[0];
+const K={weekly:140,monthly:560};
+let S;
+const fresh=()=>({name:'Chanda Mwila',plate:'ABC 1234',route:'Kanyama – Town',phone:'096 123 4567',plan:'weekly',paid:false,rcpt:null,reg:false});
+const store={get(){try{return JSON.parse(localStorage.getItem('sr')||'null')}catch(e){return null}},set(v){try{localStorage.setItem('sr',JSON.stringify(v))}catch(e){}}};
+const save=()=>store.set(S);
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2600)}
+const amt=()=>'K'+K[S.plan];
+const per=()=>S.plan==='weekly'?'This week':'This month';
+function net(p){const d=p.replace(/\D/g,'').replace(/^260/,'0').slice(0,3);if(d==='095'||d==='075')return{n:'Zamtel Kwacha',c:'#2e9e3e'};if(d==='096'||d==='076')return{n:'MTN MoMo',c:'#ffcc00'};if(d==='097'||d==='077')return{n:'Airtel Money',c:'#e40000'};return null}
+
+const VIEWS=['register','pay'];
+function route(){let v=location.hash.slice(1).split('&')[0];if(!VIEWS.includes(v))v='register';VIEWS.forEach(x=>$('v-'+x).hidden=x!==v);document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
+ if(v==='register'){$('rForm').hidden=S.reg;$('rDone').hidden=!S.reg;if(S.reg)qr()}
+ if(v==='pay')scr(1);window.scrollTo(0,0)}
+addEventListener('hashchange',route);
+
+/* register */
+$('bFill').onclick=()=>{$('fName').value='Chanda Mwila';$('fNrc').value='123456/10/1';$('fPhone').value='096 123 4567';$('fPlate').value='ABC 1234';$('fRoute').value='Kanyama – Town';$('fOwner').value=''};
+$('bReg').onclick=()=>{const v=i=>$(i).value.trim();if(!v('fName')||!v('fPlate')){toast('Enter a name and number plate, or use Fill sample details.');return}
+ if(v('fPhone')&&!net(v('fPhone'))){toast('Use an MTN, Airtel or Zamtel number, like 096 123 4567.');return}
+ Object.assign(S,{name:v('fName'),plate:v('fPlate').toUpperCase(),route:v('fRoute')||S.route,phone:v('fPhone')||S.phone,paid:false,rcpt:null,reg:true});save();route()};
+$('bAgain').onclick=()=>{S.reg=false;['fName','fNrc','fPhone','fPlate','fRoute','fOwner'].forEach(i=>$(i).value='');save();route()};
+function draw(t){const el=$('qr');el.innerHTML='';if(window.QRCode)new QRCode(el,{text:t,width:180,height:180,correctLevel:QRCode.CorrectLevel.M});else el.textContent='QR needs internet to draw.'}
+function qLink(){const d=btoa(unescape(encodeURIComponent(JSON.stringify({n:S.name,p:S.plate,r:S.route,t:S.phone}))));return here+'#pay&d='+encodeURIComponent(d)}
+function qr(){const L=qLink();$('lnk').value=L;$('qrPlate').textContent=S.plate;draw(L);
+ $('lnkNote').textContent=/localhost|127\.0\.0\.1/.test(L)?'This is a localhost address, so a phone cannot open it. Open the public version of this page to get a QR that works on phones.':'Any phone with internet can open this link.'}
+$('lnk').oninput=()=>draw($('lnk').value.trim()||qLink());
+
+/* pay */
+function scr(n){for(let i=1;i<6;i++)$('s'+i).hidden=i!==n;if(n===1)home();if(n===2)conf();window.scrollTo(0,0)}
+function home(){$('hIni').textContent=S.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();$('hName').textContent=S.name;$('hMeta').textContent=S.plate+' · '+S.route;
+ $('hCard').className='status '+(S.paid?'ok':'p');$('hState').textContent=S.paid?'Levy paid':'Levy pending';$('hAmt').textContent=S.paid?'Up to date':amt()+' due';$('hPer').textContent=per();
+ $('pW').className=S.plan==='weekly'?'on':'';$('pM').className=S.plan==='monthly'?'on':'';$('bPay').disabled=S.paid;$('bPay').textContent=S.paid?'Paid for '+per().toLowerCase():'Pay '+amt();
+ const w=S.plan==='weekly';const h=[[per(),S.paid],['Last '+(w?'week':'month'),true],['2 '+(w?'weeks':'months')+' ago',true]];
+ $('hist').innerHTML=h.map(r=>`<div class="row"><span>${r[0]}</span><span>${amt()} <span class="tag ${r[1]?'ok':'p'}">${r[1]?'Paid':'Pending'}</span></span></div>`).join('')}
+$('pW').onclick=()=>{if(S.paid)return toast('This period is already paid.');S.plan='weekly';home();save()};
+$('pM').onclick=()=>{if(S.paid)return toast('This period is already paid.');S.plan='monthly';home();save()};
+$('bPay').onclick=()=>scr(2);
+function detect(){const n=net($('cPhone').value);$('nBox').style.background=n?n.c:'#c9d1cc';$('nName').textContent=n?n.n:'Network not recognised';$('bConfirm').disabled=!n}
+function conf(){$('cPhone').value=S.phone;detect();$('cPlan').textContent=(S.plan==='weekly'?'Weekly':'Monthly')+' levy · '+S.plate;$('cAmt').textContent=amt();$('bConfirm').textContent='Pay '+amt()}
+$('cPhone').oninput=detect;$('bBack').onclick=()=>scr(1);
+$('bConfirm').onclick=()=>{const n=net($('cPhone').value);S.phone=$('cPhone').value;$('pmBox').style.background=n.c;$('pmNet').textContent=n.n;$('pmAmt').textContent=amt();$('pin').value='';$('pinErr').hidden=true;$('pm').hidden=false;$('pin').focus()};
+$('pmNo').onclick=()=>$('pm').hidden=true;
+const STEPS=['Request sent to your phone','PIN approved','Confirming with the mobile network'];
+function steps(k){$('steps').innerHTML=STEPS.map((s,i)=>`<div class="${i<k?'d':i===k?'n':''}"><i></i><span>${s}</span></div>`).join('')}
+$('pmOk').onclick=()=>{if(!$('pin').value){$('pinErr').hidden=false;return}$('pm').hidden=true;scr(3);steps(1);setTimeout(()=>steps(2),900);setTimeout(()=>{S.paid=true;receipt();save();scr(4)},2400)};
+const rows=()=>[['Receipt',S.rcpt.ref],['Date',S.rcpt.date],['Driver',S.name],['Bus',S.plate],['Covers',S.rcpt.plan],['Paid with',S.rcpt.net],['Amount',S.rcpt.amt],['Paid to','Lusaka City Council']];
+function receipt(){const d=new Date(),p=x=>('0'+x).slice(-2);S.rcpt={ref:'SR-'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+(1000+Math.floor(Math.random()*9000)),date:d.toLocaleDateString('en-GB'),net:net(S.phone).n,amt:amt(),plan:(S.plan==='weekly'?'Weekly':'Monthly')+' levy'};
+ $('rcp').innerHTML=rows().map(x=>`<div class="row"><span class="mut">${esc(x[0])}</span><b>${esc(x[1])}</b></div>`).join('')}
+function pdf(){if(!S.rcpt){toast('Make a payment first to get a receipt.');return}
+ if(!window.jspdf){toast('PDF needs internet to build.');return}
+ const doc=new window.jspdf.jsPDF({unit:'mm',format:'a6'});doc.setFillColor(15,81,50);doc.rect(0,0,105,20,'F');doc.setFillColor(245,180,0);doc.rect(0,20,105,1.5,'F');
+ doc.setTextColor(255);doc.setFontSize(14);doc.setFont('helvetica','bold');doc.text('Smartroute',8,13);doc.setFontSize(9);doc.setFont('helvetica','normal');doc.text('Levy receipt',97,13,{align:'right'});
+ let y=34;rows().forEach(r=>{doc.setTextColor(95);doc.text(r[0],8,y);doc.setTextColor(26);doc.setFont('helvetica','bold');doc.text(r[1].replace('–','-'),97,y,{align:'right'});doc.setFont('helvetica','normal');y+=8});
+ doc.setTextColor(11,107,43);doc.setFont('helvetica','bold');doc.text('PAID',8,y+4);doc.setTextColor(130);doc.setFont('helvetica','normal');doc.setFontSize(7);doc.text('Demo receipt. Payment simulated.',8,140);
+ const blob=doc.output('blob'),fn='Smartroute-'+S.rcpt.ref+'.pdf';
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+$('bPdf').onclick=pdf;$('bDl').onclick=pdf;
+$('bDone').onclick=()=>scr(5);
+$('bRestart').onclick=()=>{S.paid=false;S.rcpt=null;save();scr(1)};
+
+function fromQR(){try{const q=new URLSearchParams(location.hash.slice(1)).get('d');if(!q)return null;const o=JSON.parse(decodeURIComponent(escape(atob(q))));const f=fresh();return Object.assign(f,{name:o.n||f.name,plate:o.p||f.plate,route:o.r||f.route,phone:o.t||f.phone,reg:true})}catch(e){return null}}
+const q=fromQR(),prev=store.get();
+S=q&&!(prev&&prev.plate===q.plate)?q:(prev||q||fresh());save();route();
+}
+</script>
+</body>
+</html>
